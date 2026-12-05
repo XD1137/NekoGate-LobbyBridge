@@ -1,6 +1,7 @@
 package cn.mits.nekogate.lobbybridge;
 
 import cn.mits.nekogate.api.NekoGateAPI;
+import cn.mits.nekogate.api.NekoGateExtension;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -25,7 +26,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
-public final class LobbyBridgeExtension implements NekoGateAPI.NekoGateExtension {
+public final class LobbyBridgeExtension implements NekoGateExtension {
     private static final String PERMISSION = "loginhall.admintools";
     private static final int MAX_LINE = 4096;
     private final SecureRandom random = new SecureRandom();
@@ -137,7 +138,7 @@ public final class LobbyBridgeExtension implements NekoGateAPI.NekoGateExtension
             this.api.audit().log("lobby_bridge.authorization", Map.of(
                     "player", playerName, "authenticated", authenticated, "authorized", operator));
             return operator;
-        } catch (RuntimeException | IllegalArgumentException error) {
+        } catch (RuntimeException error) {
             return false;
         }
     }
