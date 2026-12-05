@@ -1,0 +1,21 @@
+plugins { id 'java' }
+
+group = 'cn.mits'
+version = '1.0.0'
+
+repositories { mavenCentral() }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+jar {
+    archiveFileName = 'NekoGate-LobbyBridge.jar'
+    // Compile against a source-compatible API stub; the real API is supplied by NekoGate.
+    exclude 'cn/mits/nekogate/api/**'
+}
