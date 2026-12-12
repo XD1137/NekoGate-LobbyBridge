@@ -9,12 +9,19 @@ repositories {
 }
 
 dependencies {
+    testImplementation('org.junit.jupiter:junit-jupiter:5.11.4')
+    testRuntimeOnly('org.junit.platform:junit-platform-launcher:1.11.4')
+    testRuntimeOnly('cn.mits:nekogate-api:1.6.0')
     // Published by the NekoGate core build; supplied by the host at runtime.
     compileOnly('cn.mits:nekogate-api:1.6.0')
 }
 
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -24,6 +31,6 @@ tasks.withType(JavaCompile).configureEach {
 
 jar {
     archiveFileName = 'NekoGate-LobbyBridge.jar'
-    // Compile against a source-compatible API stub; the real API is supplied by NekoGate.
+    // Compile against the published API artifact; the real API is supplied by NekoGate.
     exclude 'cn/mits/nekogate/api/**'
 }
