@@ -8,6 +8,22 @@ A standalone NekoGate extension that exposes a narrowly scoped, authenticated lo
 - Java: 17+
 - Loaded from `plugins/NekoGate/extensions/`
 
+## Build
+
+Publish the NekoGate API 1.6.0 artifact to Maven local from the current `Minecraft-Tunnel-Local` checkout:
+
+```sh
+gradle -p ../Minecraft-Tunnel-Local/viaproxy-plugin publishToMavenLocal
+```
+
+Then build this extension:
+
+```sh
+gradle clean build
+```
+
+The extension compiles against `cn.mits:nekogate-api:1.6.0`; the host supplies the API at runtime and the API classes are not bundled in this JAR.
+
 ## Installation
 
 1. Build with `gradle clean build`.
