@@ -13,7 +13,7 @@ A standalone NekoGate extension that exposes a narrowly scoped, authenticated lo
 Publish the NekoGate API 1.6.0 artifact to Maven local from the current `Minecraft-Tunnel-Local` checkout:
 
 ```sh
-gradle -p ../Minecraft-Tunnel-Local/viaproxy-plugin publishToMavenLocal
+gradle -p ../Minecraft-Tunnel-Local :viaproxy-plugin:publishToMavenLocal
 ```
 
 Then build this extension:
