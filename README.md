@@ -16,7 +16,7 @@ A standalone NekoGate extension that exposes a narrowly scoped, authenticated lo
 4. The bridge writes private credentials to `plugins/NekoGate/lobby-bridge.properties`. Do not publish or share this file.
 5. Install the separate Login-Hall-AdminTools JAR in `plugins/Login-Hall/extensions/`.
 
-The bridge binds only to `127.0.0.1` on an ephemeral port. A random 256-bit bearer token is written atomically to the private properties file. Requests are bounded, authenticated with a constant-time token comparison, and rejected by default.
+The bridge binds only to `127.0.0.1` on an ephemeral port. A random 256-bit bearer token is written atomically to the private properties file. Requests are bounded, authenticated with a constant-time token comparison, and rejected by default. The credentials are ephemeral: a fresh token and port are generated on each enable, and the properties file is deleted on disable. After a normal restart, the bridge writes a new file automatically; do not copy or cache the old token.
 
 ## Authorization
 
