@@ -26,6 +26,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Copy NekoGate core for isolated Gradle build
+        run: cp -a Minecraft-Tunnel-Local /tmp/Minecraft-Tunnel-Local
       - name: Publish NekoGate API
-        run: gradle -p Minecraft-Tunnel-Local :viaproxy-plugin:publishToMavenLocal
+        run: gradle -p /tmp/Minecraft-Tunnel-Local/viaproxy-plugin publishToMavenLocal
       - run: gradle clean build
