@@ -27,5 +27,5 @@ jobs:
         with:
           gradle-version: '8.10.2'
       - name: Publish NekoGate API
-        run: gradle -p Minecraft-Tunnel-Local/viaproxy-plugin publishToMavenLocal
+        run: gradle -p Minecraft-Tunnel-Local :viaproxy-plugin:publishToMavenLocal
       - run: gradle clean build
