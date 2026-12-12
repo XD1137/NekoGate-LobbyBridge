@@ -40,6 +40,8 @@ public final class LobbyBridgeExtension implements NekoGateExtension {
 
     @Override
     public void onEnable(NekoGateAPI api) throws Exception {
+        if (api == null) throw new IllegalArgumentException("NekoGate API is required");
+        verifyApiVersion();
         this.api = api;
         Path directory = api.dataDirectory();
         Files.createDirectories(directory);
@@ -63,6 +65,15 @@ public final class LobbyBridgeExtension implements NekoGateExtension {
         this.acceptThread.setDaemon(true);
         this.acceptThread.start();
         System.out.println("[NekoGate-LobbyBridge] Listening on 127.0.0.1:" + this.server.getLocalPort());
+    }
+
+    private static void verifyApiVersion() throws ReflectiveOperationException {
+        int major = NekoGateAPI.class.getField("API_VERSION").getInt(null);
+        int minor = NekoGateAPI.class.getField("API_MINOR_VERSION").getInt(null);
+        if (major != 1 || minor < 6) {
+            throw new IllegalStateException("NekoGate Extension API 1.6 or newer is required; found "
+                    + major + "." + minor);
+        }
     }
 
     private void writeConfig(int port, String secret) throws IOException {
