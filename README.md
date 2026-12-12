@@ -8,6 +8,22 @@ A standalone NekoGate extension that exposes a narrowly scoped, authenticated lo
 - Java: 17+
 - Loaded from `plugins/NekoGate/extensions/`
 
+## Build
+
+Publish the NekoGate API 1.6.0 artifact to Maven local from the current `Minecraft-Tunnel-Local` checkout:
+
+```sh
+gradle -p ../Minecraft-Tunnel-Local :viaproxy-plugin:publishToMavenLocal
+```
+
+Then build this extension:
+
+```sh
+gradle clean build
+```
+
+The extension compiles against `cn.mits:nekogate-api:1.6.0`; the host supplies the API at runtime and the API classes are not bundled in this JAR.
+
 ## Installation
 
 1. Build with `gradle clean build`.
@@ -16,7 +32,7 @@ A standalone NekoGate extension that exposes a narrowly scoped, authenticated lo
 4. The bridge writes private credentials to `plugins/NekoGate/lobby-bridge.properties`. Do not publish or share this file.
 5. Install the separate Login-Hall-AdminTools JAR in `plugins/Login-Hall/extensions/`.
 
-The bridge binds only to `127.0.0.1` on an ephemeral port. A random 256-bit bearer token is written atomically to the private properties file. Requests are bounded, authenticated with a constant-time token comparison, and rejected by default.
+The bridge binds only to `127.0.0.1` on an ephemeral port. A random 256-bit bearer token is written atomically to the private properties file. Requests are bounded, authenticated with a constant-time token comparison, and rejected by default. The credentials are ephemeral: a fresh token and port are generated on each enable, and the properties file is deleted on disable. After a normal restart, the bridge writes a new file automatically; do not copy or cache the old token.
 
 ## Authorization
 

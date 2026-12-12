@@ -40,6 +40,8 @@ public final class LobbyBridgeExtension implements NekoGateExtension {
 
     @Override
     public void onEnable(NekoGateAPI api) throws Exception {
+        if (api == null) throw new IllegalArgumentException("NekoGate API is required");
+        NekoGateApiCompatibility.verify();
         this.api = api;
         Path directory = api.dataDirectory();
         Files.createDirectories(directory);
