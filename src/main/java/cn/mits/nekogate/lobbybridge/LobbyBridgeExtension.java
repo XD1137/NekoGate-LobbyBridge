@@ -41,7 +41,7 @@ public final class LobbyBridgeExtension implements NekoGateExtension {
     @Override
     public void onEnable(NekoGateAPI api) throws Exception {
         if (api == null) throw new IllegalArgumentException("NekoGate API is required");
-        verifyApiVersion();
+        NekoGateApiCompatibility.verify();
         this.api = api;
         Path directory = api.dataDirectory();
         Files.createDirectories(directory);
@@ -65,97 +65,6 @@ public final class LobbyBridgeExtension implements NekoGateExtension {
         this.acceptThread.setDaemon(true);
         this.acceptThread.start();
         System.out.println("[NekoGate-LobbyBridge] Listening on 127.0.0.1:" + this.server.getLocalPort());
-    }
-
-    private static void verifyApiVersion() throws ReflectiveOperationException {
-        int major = NekoGateAPI.class.getField("API_VERSION").getInt(null);
-        int minor = NekoGateAPI.class.getField("API_MINOR_VERSION").getInt(null);
-        if (major != 1 || minor < 6) {
-            throw new IllegalStateException("NekoGate Extension API 1.6 or newer is required; found "
-                    + major + "." + minor);
-        }
-    }
-
-    private void writeConfig(int port, String secret) throws IOException {
-        Properties properties = new Properties();
-        properties.setProperty("host", "127.0.0.1");
-        properties.setProperty("port", Integer.toString(port));
-        properties.setProperty("token", secret);
-        Path temporary = this.configFile.resolveSibling(this.configFile.getFileName() + ".tmp");
-        try (var output = Files.newOutputStream(temporary)) {
-            properties.store(output, "Private NekoGate <-> Login-Hall bridge credentials. Do not share.");
-        }
-        try {
-            Files.move(temporary, this.configFile, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (AtomicMoveNotSupportedException ignored) {
-            Files.move(temporary, this.configFile, StandardCopyOption.REPLACE_EXISTING);
-        }
-        try {
-            Set<PosixFilePermission> permissions = EnumSet.of(
-                    PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE);
-            Files.setPosixFilePermissions(this.configFile, permissions);
-        } catch (UnsupportedOperationException ignored) {
-            // Windows ACLs are managed by the operating system.
-        }
-    }
-
-    private void acceptLoop() {
-        while (this.running) {
-            try {
-                Socket socket = this.server.accept();
-                if (!socket.getInetAddress().isLoopbackAddress()) {
-                    socket.close();
-                    continue;
-                }
-                try {
-                    this.clients.execute(() -> handle(socket));
-                } catch (RuntimeException rejected) {
-                    try { socket.close(); } catch (IOException ignored) { }
-                }
-            } catch (IOException error) {
-                if (this.running) System.err.println("[NekoGate-LobbyBridge] Accept failed: " + error.getMessage());
-            }
-        }
-    }
-
-    private void handle(Socket socket) {
-        try (socket;
-             BufferedReader reader = new BufferedReader(new java.io.InputStreamReader(
-                     socket.getInputStream(), StandardCharsets.UTF_8));
-             BufferedWriter writer = new BufferedWriter(new java.io.OutputStreamWriter(
-                     socket.getOutputStream(), StandardCharsets.UTF_8))) {
-            socket.setSoTimeout(1500);
-            String line = reader.readLine();
-            boolean allowed = line != null && line.length() <= MAX_LINE && authorize(line);
-            writer.write(allowed ? "ALLOW" : "DENY");
-            writer.newLine();
-            writer.flush();
-        } catch (Exception ignored) {
-            // Invalid, unauthenticated, or timed-out requests are deliberately silent.
-        }
-    }
-
-    private boolean authorize(String line) {
-        String[] fields = line.split("\\t", -1);
-        if (fields.length != 3 || !constantTimeEquals(fields[0], this.token)) return false;
-        try {
-            String playerName = new String(Base64.getUrlDecoder().decode(fields[1]), StandardCharsets.UTF_8);
-            String permission = new String(Base64.getUrlDecoder().decode(fields[2]), StandardCharsets.UTF_8);
-            if (playerName.isBlank() || playerName.length() > 64 || !PERMISSION.equals(permission)) return false;
-            NekoGateAPI.Player player = this.api.players().find(playerName).orElse(null);
-            if (player == null) return false;
-            boolean authenticated = this.api.authentication().isAuthenticated(player);
-            boolean operator = authenticated && this.api.permissions().has(player, permission);
-            this.api.audit().log("lobby_bridge.authorization", Map.of(
-                    "player", playerName, "authenticated", authenticated, "authorized", operator));
-            return operator;
-        } catch (RuntimeException error) {
-            return false;
-        }
-    }
-
-    private static boolean constantTimeEquals(String left, String right) {
-        return MessageDigest.isEqual(left.getBytes(StandardCharsets.UTF_8), right.getBytes(StandardCharsets.UTF_8));
     }
 
     @Override
