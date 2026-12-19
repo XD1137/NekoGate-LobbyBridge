@@ -37,12 +37,23 @@ public final class LobbyBridgeExtension implements NekoGateExtension {
     private Path configFile;
     private String token;
     private NekoGateAPI api;
+    private NekoGateAPI.Subscription consoleCommandSubscription;
 
     @Override
     public void onEnable(NekoGateAPI api) throws Exception {
         if (api == null) throw new IllegalArgumentException("NekoGate API is required");
         NekoGateApiCompatibility.verify();
         this.api = api;
+        this.consoleCommandSubscription = api.consoleCommands().register(
+                "lobbybridge", "Show NekoGate LobbyBridge status", context -> {
+                    if (context.arguments().isEmpty()
+                            || context.arguments().get(0).equalsIgnoreCase("status")) {
+                        context.reply("[NekoGate-LobbyBridge] "
+                                + (this.running ? "running on 127.0.0.1:" + this.server.getLocalPort() : "stopped"));
+                    } else {
+                        context.reply("Usage: lobbybridge status");
+                    }
+                });
         Path directory = api.dataDirectory();
         Files.createDirectories(directory);
         this.configFile = directory.resolve("lobby-bridge.properties");
@@ -152,6 +163,9 @@ public final class LobbyBridgeExtension implements NekoGateExtension {
     @Override
     public void onDisable() {
         this.running = false;
+        NekoGateAPI.Subscription command = this.consoleCommandSubscription;
+        this.consoleCommandSubscription = null;
+        if (command != null) command.close();
         if (this.server != null) {
             try { this.server.close(); } catch (IOException ignored) { }
         }
