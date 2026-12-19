@@ -11,9 +11,9 @@ repositories {
 dependencies {
     testImplementation('org.junit.jupiter:junit-jupiter:5.11.4')
     testRuntimeOnly('org.junit.platform:junit-platform-launcher:1.11.4')
-    testRuntimeOnly('cn.mits:nekogate-api:1.6.0')
+    testRuntimeOnly('cn.mits:nekogate-api:1.8.0')
     // Published by the NekoGate core build; supplied by the host at runtime.
-    compileOnly('cn.mits:nekogate-api:1.6.0')
+    compileOnly('cn.mits:nekogate-api:1.8.0')
 }
 
 java {

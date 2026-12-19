@@ -16,8 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          repository: XD1137/Minecraft-Tunnel-Local
-          ref: fix/nekogate-ecosystem-audit
+          repository: MITS-CN/Minecraft-Tunnel-Local
+          ref: main
           path: Minecraft-Tunnel-Local
       - uses: actions/setup-java@v4
         with:
