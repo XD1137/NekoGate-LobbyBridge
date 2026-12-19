@@ -17,8 +17,8 @@ final class NekoGateApiCompatibility {
     }
 
     static void requireVersion(int major, int minor) {
-        if (major != 1 || minor < 6) {
-            throw new IllegalStateException("NekoGate Extension API 1.6 or newer is required; found "
+        if (major != 1 || minor < 8) {
+            throw new IllegalStateException("NekoGate Extension API 1.8 or newer is required; found "
                     + major + "." + minor);
         }
     }
