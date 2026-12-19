@@ -44,16 +44,6 @@ public final class LobbyBridgeExtension implements NekoGateExtension {
         if (api == null) throw new IllegalArgumentException("NekoGate API is required");
         NekoGateApiCompatibility.verify();
         this.api = api;
-        this.consoleCommandSubscription = api.consoleCommands().register(
-                "lobbybridge", "Show NekoGate LobbyBridge status", context -> {
-                    if (context.arguments().isEmpty()
-                            || context.arguments().get(0).equalsIgnoreCase("status")) {
-                        context.reply("[NekoGate-LobbyBridge] "
-                                + (this.running ? "running on 127.0.0.1:" + this.server.getLocalPort() : "stopped"));
-                    } else {
-                        context.reply("Usage: lobbybridge status");
-                    }
-                });
         Path directory = api.dataDirectory();
         Files.createDirectories(directory);
         this.configFile = directory.resolve("lobby-bridge.properties");
@@ -75,6 +65,16 @@ public final class LobbyBridgeExtension implements NekoGateExtension {
         this.acceptThread = new Thread(this::acceptLoop, "nekogate-lobby-bridge");
         this.acceptThread.setDaemon(true);
         this.acceptThread.start();
+        this.consoleCommandSubscription = api.consoleCommands().register(
+                "lobbybridge", "Show NekoGate LobbyBridge status", context -> {
+                    if (context.arguments().isEmpty()
+                            || context.arguments().get(0).equalsIgnoreCase("status")) {
+                        context.reply("[NekoGate-LobbyBridge] "
+                                + (this.running ? "running on 127.0.0.1:" + this.server.getLocalPort() : "stopped"));
+                    } else {
+                        context.reply("Usage: lobbybridge status");
+                    }
+                });
         System.out.println("[NekoGate-LobbyBridge] Listening on 127.0.0.1:" + this.server.getLocalPort());
     }
 
